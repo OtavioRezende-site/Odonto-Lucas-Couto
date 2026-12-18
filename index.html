@@ -212,6 +212,50 @@ html.js .rv.d1{transition-delay:.08s}html.js .rv.d2{transition-delay:.16s}html.j
 .ph.tall.retrato-fix{aspect-ratio:1/1;border-radius:28px;max-width:520px;margin-inline:auto;width:100%}
 .ph.tall.retrato-fix img{object-fit:cover;object-position:center top;transform:none}
 @media(max-width:640px){.ph.tall.retrato-fix{max-width:340px}}
+</style><style>
+/* rv-motion-v2: reveal perceptivel no mobile, repetindo ao subir e descer */
+:root{--rv-ease:cubic-bezier(.4,.72,.28,1)}
+html,body{overflow-x:hidden;overflow-x:clip}
+.split>*,.localgrid>*{min-width:0}
+.ph{max-width:100%}
+header .btn{flex:none;white-space:nowrap}
+header nav.main a.navcta{padding:.82rem 1.55rem;color:#fff}
+html.js .rv,html.js .rv-l,html.js .rv-r,html.js .rv-img{opacity:1;transform:none;clip-path:none;transition:opacity .92s var(--rv-ease),transform .92s var(--rv-ease);transition-delay:var(--rvd,0ms)}
+html.js .rv-img{transition-duration:1s}
+html.js .rv.out{opacity:0;transform:translateY(42px) scale(.985);transition-delay:0ms}
+html.js .rv-l.out{opacity:0;transform:translateX(-48px);transition-delay:0ms}
+html.js .rv-r.out{opacity:0;transform:translateX(48px);transition-delay:0ms}
+html.js .rv-img.out{opacity:0;transform:translateY(38px) scale(.96);transition-delay:0ms}
+html.js .rv.d1,html.js .rv.d2,html.js .rv.d3{transition-delay:var(--rvd,0ms)}
+html.js .rv.out.d1,html.js .rv.out.d2,html.js .rv.out.d3{transition-delay:0ms}
+.rv-mask{display:block;overflow:hidden;padding:.1em .07em .15em;margin:-.1em -.07em -.15em}
+.rv-mask-in{display:block;transform:none;transition:transform .98s var(--rv-ease);transition-delay:calc(var(--rvd,0ms) + 60ms)}
+html.js .out .rv-mask-in{transform:translateY(115%);transition-delay:0ms}
+html.js h2.rv.out,html.js .head.rv.out{opacity:1;transform:none}
+.head.rv .eyebrow{transition:opacity .8s var(--rv-ease),transform .8s var(--rv-ease);transition-delay:var(--rvd,0ms)}
+.head.rv>p{transition:opacity .85s var(--rv-ease),transform .85s var(--rv-ease);transition-delay:calc(var(--rvd,0ms) + 200ms)}
+html.js .head.rv.out .eyebrow{opacity:0;transform:translateY(18px);transition-delay:0ms}
+html.js .head.rv.out>p{opacity:0;transform:translateY(26px);transition-delay:0ms}
+@media(max-width:1020px){
+ html.js .rv-l.out,html.js .rv-r.out{transform:translateY(42px) scale(.97)}
+}
+@media(max-width:640px){
+ .ph.wide{min-height:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html.js .rv.out,html.js .rv-l.out,html.js .rv-r.out,html.js .rv-img.out{opacity:1!important;transform:none!important}
+ html.js .out .rv-mask-in{transform:none!important;transition:none!important}
+ html.js .head.rv.out .eyebrow,html.js .head.rv.out>p{opacity:1!important;transform:none!important}
+}
+
+@keyframes rvHero{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.hero .selo{animation:rvHero .85s var(--rv-ease) .05s both}
+.hero .eyebrow{animation:rvHero .85s var(--rv-ease) .2s both}
+.hero .line>span{animation-duration:1.05s;animation-timing-function:var(--rv-ease);animation-delay:.32s}
+.hero .lead{animation:rvHero .9s var(--rv-ease) .55s both}
+.hero .ctas{animation:rvHero .9s var(--rv-ease) .72s both}
+.hero .proofbar{animation:rvHero .9s var(--rv-ease) .88s both}
+@media(prefers-reduced-motion:reduce){.hero .selo,.hero .eyebrow,.hero .lead,.hero .ctas,.hero .proofbar{animation:none!important;opacity:1!important}.hero .line>span{transform:none!important;animation:none!important}}
 </style></head>
 <body class="v2"><div id="progress"></div><header><div class="wrap bar">
 <a class="brand" href="#inicio"><b>Dr. Lucas Couto</b><span>Especialista em prótese · Barra da Tijuca</span></a>
@@ -317,8 +361,42 @@ el.style.transform='scale(1.14) translateY('+(p*26)+'px)'});
 var m=document.querySelector('.metodo');if(m){var r=m.getBoundingClientRect();var p=Math.min(1,Math.max(0,(innerHeight*.8-r.top)/(r.height+innerHeight*.3)));var pr=m.querySelector('.prog');if(pr)pr.style.width=(p*92)+'%'}
 var hv=document.querySelector('.hero .media');if(hv&&y<innerHeight*1.2){hv.style.transform='translateY('+(y*.12)+'px)'}}
 addEventListener('scroll',function(){requestAnimationFrame(onScroll)},{passive:true});onScroll();
-var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('out',!e.isIntersecting)})},{threshold:.04,rootMargin:'0px 0px 4% 0px'});
-document.querySelectorAll('.rv').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>innerHeight*.94||r.bottom<0)el.classList.add('out');io.observe(el)});
+/* rv-motion-v2: entra quando ja esta na tela, repete ao sair de vista */
+(function(){
+var reducedRv=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('h2').forEach(function(h){
+ if(h.closest('footer'))return;
+ if(!h.classList.contains('rv')&&!h.closest('.rv')){var head=h.closest('.head');(head||h).classList.add('rv');}
+ if(!h.querySelector('.rv-mask'))h.innerHTML='<span class="rv-mask"><span class="rv-mask-in">'+h.innerHTML+'</span></span>';
+});
+document.querySelectorAll('.ph,.portrait').forEach(function(el){
+ if(!el.classList.contains('rv')&&!el.classList.contains('rv-l')&&!el.classList.contains('rv-r')&&!el.classList.contains('rv-img')&&!el.closest('.rv,.rv-l,.rv-r'))el.classList.add('rv-img');
+});
+var rvEls=[].slice.call(document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-img'));
+if(reducedRv||!('IntersectionObserver' in window))return;
+rvEls.forEach(function(el){
+ var r=el.getBoundingClientRect();
+ if(r.top>window.innerHeight*.88||r.bottom<0){el.style.transition='none';el.classList.add('out');}
+});
+void document.body.offsetHeight;
+requestAnimationFrame(function(){
+ rvEls.forEach(function(el){el.style.transition='';});
+ var enterIo=new IntersectionObserver(function(es){
+  var entering=es.filter(function(e){return e.isIntersecting&&e.target.classList.contains('out');})
+   .sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top;});
+  entering.forEach(function(e,i){
+   var el=e.target;
+   el.style.setProperty('--rvd',Math.min(i*90,360)+'ms');
+   el.classList.remove('out');
+   setTimeout(function(){el.style.removeProperty('--rvd');},1600);
+  });
+ },{threshold:0,rootMargin:'0px 0px -12% 0px'});
+ var resetIo=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(!e.isIntersecting)e.target.classList.add('out');});
+ },{threshold:0,rootMargin:'70px 0px 70px 0px'});
+ rvEls.forEach(function(el){enterIo.observe(el);resetIo.observe(el);});
+});
+})();
 var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target,end=+el.dataset.count,t0=performance.now();
 function tick(t){var p=Math.min(1,(t-t0)/1500);p=1-Math.pow(1-p,3);el.textContent=Math.round(end*p).toLocaleString('pt-BR');if(p<1)requestAnimationFrame(tick)}
 requestAnimationFrame(tick);cio.unobserve(el)})},{threshold:.5});
